@@ -304,6 +304,9 @@ private fun AppsTab(
                 app = app,
                 palette = palette,
                 locked = locked.contains(app.packageName),
+                onOpen = if (decoyActive) {
+                    { GhostPinLauncher.launchPackage(context, app.packageName) }
+                } else null,
                 onToggle = { value ->
                     when {
                         // Espejo: el cambio se queda en la sesión, nunca en disco.
@@ -371,13 +374,16 @@ private fun AppRow(
     app: InstalledApp,
     palette: LokkoPalette,
     locked: Boolean,
+    onOpen: (() -> Unit)? = null,
     onToggle: (Boolean) -> Unit
 ) {
     LiquidGlassCard(
         palette = palette,
         cornerRadius = 20.dp,
         contentPadding = 13.dp,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             InstalledAppIcon(app.packageName, size = 44.dp)
@@ -730,7 +736,51 @@ private fun LockFrequencyCard(vault: SecurityVault, palette: LokkoPalette) {
         }
 
         if (lockMode == SecurityVault.LOCK_MODE_GRACE_TIME) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(8.dp))
+            Text("Minutos de gracia", color = palette.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(palette.glassFill)
+                        .border(1.dp, palette.divider, RoundedCornerShape(12.dp))
+                        .clickable {
+                            vault.setGraceMinutes(graceMinutes - 1)
+                            graceMinutes = vault.getGraceMinutes()
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("−", color = palette.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                }
+                Text(
+                    "$graceMinutes min",
+                    color = palette.textPrimary,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(palette.glassFill)
+                        .border(1.dp, palette.divider, RoundedCornerShape(12.dp))
+                        .clickable {
+                            vault.setGraceMinutes(graceMinutes + 1)
+                            graceMinutes = vault.getGraceMinutes()
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("+", color = palette.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SecurityVault.GRACE_OPTIONS_MINUTES.forEach { minutes ->
                     val active = graceMinutes == minutes
@@ -757,7 +807,7 @@ private fun LockFrequencyCard(vault: SecurityVault, palette: LokkoPalette) {
                 }
             }
             Spacer(Modifier.height(4.dp))
-            Text("Minutos desde que sales de la app.", color = palette.textSecondary, fontSize = 11.sp)
+            Text("Cuenta desde que sales de la app (Home o Recientes).", color = palette.textSecondary, fontSize = 11.sp)
         }
 
         Spacer(Modifier.height(8.dp))
@@ -821,7 +871,6 @@ private fun DecoyCard(vault: SecurityVault, palette: LokkoPalette) {
     var decoyEnabled by remember { mutableStateOf(vault.isDecoyEnabled()) }
     var hasDecoyPin by remember { mutableStateOf(vault.hasDecoyPin()) }
     var editingDecoyPin by remember { mutableStateOf(!vault.hasDecoyPin()) }
-    var masterPinField by remember { mutableStateOf("") }
     var decoyPinField by remember { mutableStateOf("") }
     var decoyPinConfirm by remember { mutableStateOf("") }
     var decoyMsg by remember { mutableStateOf("") }
@@ -832,10 +881,10 @@ private fun DecoyCard(vault: SecurityVault, palette: LokkoPalette) {
     var disableBioOnDecoy by remember { mutableStateOf(vault.isDisableBiometricOnDecoy()) }
 
     LiquidGlassCard(palette = palette, cornerRadius = 22.dp, strong = true) {
-        Text("PIN Fantasma (Modo Señuelo)", color = palette.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Text("Clave fantasma", color = palette.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(4.dp))
         Text(
-            "Una segunda clave que abre una versión espejo de Lokko: solo verá las apps que elijas, sin rastro de tu configuración real.",
+            "Una segunda clave. Al teclearla se abre la app que elijas, no la bóveda real.",
             color = palette.textSecondary,
             fontSize = 12.sp
         )
@@ -846,11 +895,10 @@ private fun DecoyCard(vault: SecurityVault, palette: LokkoPalette) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("Activar Modo Señuelo", color = palette.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text("Activar clave fantasma", color = palette.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             LokkoSwitch(
                 checked = decoyEnabled,
                 onCheckedChange = {
-                    // Sin clave señuelo definida no se puede activar.
                     if (!hasDecoyPin) return@LokkoSwitch
                     vault.setDecoyEnabled(it)
                     decoyEnabled = it
@@ -859,16 +907,20 @@ private fun DecoyCard(vault: SecurityVault, palette: LokkoPalette) {
             )
         }
         if (!hasDecoyPin) {
-            Text("Define primero una clave señuelo para poder activarlo.", color = palette.textSecondary, fontSize = 11.sp)
+            Text("Define primero una clave fantasma para poder activarla.", color = palette.textSecondary, fontSize = 11.sp)
         }
 
         if (editingDecoyPin) {
             Spacer(Modifier.height(8.dp))
-            DecoyPinField(masterPinField, { if (it.length <= SecurityVault.PIN_LENGTH && it.all(Char::isDigit)) masterPinField = it }, "Clave maestra actual", palette)
+            Text(
+                "Clave maestra: la de esta sesión (ya está puesta).",
+                color = palette.textSecondary,
+                fontSize = 12.sp
+            )
             Spacer(Modifier.height(8.dp))
-            DecoyPinField(decoyPinField, { if (it.length <= SecurityVault.PIN_LENGTH && it.all(Char::isDigit)) decoyPinField = it }, "Clave señuelo (6 dígitos)", palette)
+            DecoyPinField(decoyPinField, { if (it.length <= SecurityVault.PIN_LENGTH && it.all(Char::isDigit)) decoyPinField = it }, "Clave fantasma (6 dígitos)", palette)
             Spacer(Modifier.height(8.dp))
-            DecoyPinField(decoyPinConfirm, { if (it.length <= SecurityVault.PIN_LENGTH && it.all(Char::isDigit)) decoyPinConfirm = it }, "Confirmar clave señuelo", palette)
+            DecoyPinField(decoyPinConfirm, { if (it.length <= SecurityVault.PIN_LENGTH && it.all(Char::isDigit)) decoyPinConfirm = it }, "Confirmar clave fantasma", palette)
             if (decoyMsg.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
                 Text(decoyMsg, color = palette.danger, fontSize = 11.sp)
@@ -884,14 +936,13 @@ private fun DecoyCard(vault: SecurityVault, palette: LokkoPalette) {
                         decoyMsg = when {
                             decoyPinField != decoyPinConfirm -> "La confirmación no coincide"
                             else -> {
-                                val error = vault.validateDecoyPin(decoyPinField, masterPinField)
+                                val error = vault.validateDecoyPin(decoyPinField, masterPinPlain = null)
                                 if (error == null) {
                                     vault.setDecoyPin(decoyPinField)
                                     vault.setDecoyEnabled(true)
                                     hasDecoyPin = true
                                     decoyEnabled = true
                                     editingDecoyPin = false
-                                    masterPinField = ""
                                     decoyPinField = ""
                                     decoyPinConfirm = ""
                                     ""
@@ -901,10 +952,10 @@ private fun DecoyCard(vault: SecurityVault, palette: LokkoPalette) {
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Text("Guardar clave señuelo", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("Guardar clave fantasma", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
         } else {
-            MiniAction("Cambiar clave señuelo", palette) { editingDecoyPin = true }
+            MiniAction("Cambiar clave fantasma", palette) { editingDecoyPin = true }
         }
 
         Spacer(Modifier.height(10.dp))
@@ -914,9 +965,9 @@ private fun DecoyCard(vault: SecurityVault, palette: LokkoPalette) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Apps visibles en el señuelo", color = palette.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("App que se abre", color = palette.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    "Elige 2-4 apps inofensivas; serán las únicas bloqueadas en la versión espejo.",
+                    "Al teclear la clave fantasma se lanza esta app (la primera de la lista).",
                     color = palette.textSecondary,
                     fontSize = 11.sp
                 )
@@ -927,14 +978,14 @@ private fun DecoyCard(vault: SecurityVault, palette: LokkoPalette) {
 
         Spacer(Modifier.height(8.dp))
         Text(
-            "Al abrir apps protegidas durante una sesión señuelo:",
+            "Si durante la clave fantasma se abre una app protegida de verdad:",
             color = palette.textSecondary,
             fontSize = 11.sp
         )
         DecoyRadioRow(
             palette = palette,
             selected = decoyScope == SecurityVault.DECOY_SCOPE_LOKKO_ONLY,
-            label = "No intervenir (el señuelo aplica solo al abrir Lokko)"
+            label = "No intervenir (solo abre la app fantasma)"
         ) {
             vault.setDecoyScope(SecurityVault.DECOY_SCOPE_LOKKO_ONLY)
             decoyScope = SecurityVault.DECOY_SCOPE_LOKKO_ONLY
@@ -974,7 +1025,7 @@ private fun DecoyCard(vault: SecurityVault, palette: LokkoPalette) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Desactivar huella al entrar con señuelo", color = palette.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("Desactivar huella al entrar con clave fantasma", color = palette.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text(
                     "La huella queda desactivada hasta que vuelvas a entrar con la clave maestra.",
                     color = palette.textSecondary,
@@ -1072,10 +1123,10 @@ private fun DecoyAppPickerDialog(vault: SecurityVault, palette: LokkoPalette, on
     }
 
     LokkoDialog(onDismiss = { saveAndClose() }, palette = palette) {
-        Text("Apps del Modo Señuelo", color = palette.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text("App de la clave fantasma", color = palette.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(4.dp))
         Text(
-            "Serán las únicas apps bloqueadas que se verán al entrar con la clave señuelo.",
+            "La primera marcada es la que se abre al teclear la clave fantasma.",
             color = palette.textSecondary,
             fontSize = 11.sp
         )
@@ -1312,18 +1363,7 @@ private fun PermissionsTab(palette: LokkoPalette) {
 
         items.forEach { item ->
             PermissionRow(item, palette) {
-                when (item.kind) {
-                    LokkoPermissions.Kind.OVERLAY -> activity?.let { LokkoPermissions.openOverlaySettings(it) }
-                    LokkoPermissions.Kind.ACCESSIBILITY -> activity?.let { LokkoPermissions.openAccessibilitySettings(it) }
-                    LokkoPermissions.Kind.USAGE -> activity?.let { LokkoPermissions.openUsageSettings(it) }
-                    LokkoPermissions.Kind.NOTIFICATIONS -> activity?.let { LokkoPermissions.openNotificationSettings(it) }
-                    LokkoPermissions.Kind.BATTERY -> activity?.let { LokkoPermissions.requestBatteryExemption(it) }
-                    LokkoPermissions.Kind.DEVICE_ADMIN -> activity?.let { LokkoPermissions.openDeviceAdmin(it) }
-                    LokkoPermissions.Kind.BIOMETRIC -> activity?.let {
-                        it.startActivity(android.content.Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS))
-                    }
-                    LokkoPermissions.Kind.INTERNET -> Unit
-                }
+                activity?.let { LokkoPermissions.toggle(it, item) }
             }
         }
 
@@ -1461,11 +1501,17 @@ private fun PermissionRow(item: LokkoPermissions.Item, palette: LokkoPalette, on
                 Text(item.description, color = palette.textSecondary, fontSize = 11.sp)
             }
             Spacer(Modifier.width(8.dp))
-            if (item.granted) {
-                StatusPill(active = true, palette = palette, activeLabel = "OK")
-            } else {
-                MiniAction(if (item.critical) "Activar" else "Opcional", palette, onAction)
-            }
+            MiniAction(
+                if (item.granted) "Desactivar" else if (item.critical) "Activar" else "Opcional",
+                palette,
+                onAction
+            )
+            Spacer(Modifier.width(8.dp))
+            LokkoSwitch(
+                checked = item.granted,
+                onCheckedChange = { onAction() },
+                palette = palette
+            )
         }
     }
 }

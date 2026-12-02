@@ -339,13 +339,24 @@ class SecurityVault(context: Context) {
      * longitudes iguales basta la comprobación de igualdad.
      * Devuelve mensaje de error o null si es válido.
      */
-    fun validateDecoyPin(pin: String, masterPinPlain: String): String? {
-        if (!verifyPin(masterPinPlain)) return "La clave maestra no es correcta"
+    /**
+     * @param masterPinPlain si no es null, se comprueba contra el hash.
+     *   En la bóveda maestra ya abierta se pasa null: la sesión vale como prueba.
+     */
+    fun validateDecoyPin(pin: String, masterPinPlain: String?): String? {
+        if (masterPinPlain != null && !verifyPin(masterPinPlain)) {
+            return "La clave maestra no es correcta"
+        }
         if (pin.length != PIN_LENGTH || !pin.all { it.isDigit() }) {
-            return "La clave señuelo debe tener $PIN_LENGTH dígitos numéricos"
+            return "La clave fantasma debe tener $PIN_LENGTH dígitos numéricos"
         }
         if (pin == SECRET_DIAL_CODE) return "No puede coincidir con el código de marcación secreta"
-        if (pin == masterPinPlain) return "Debe ser distinta de la clave maestra"
+        if (masterPinPlain != null && pin == masterPinPlain) {
+            return "Debe ser distinta de la clave maestra"
+        }
+        if (masterPinPlain == null && verifyPin(pin)) {
+            return "Debe ser distinta de la clave maestra"
+        }
         return null
     }
 
@@ -411,7 +422,8 @@ class SecurityVault(context: Context) {
     fun getGraceMinutes(): Int = prefs.getInt(KEY_GRACE_MINUTES, 5)
 
     fun setGraceMinutes(minutes: Int) {
-        prefs.edit().putInt(KEY_GRACE_MINUTES, minutes).apply()
+        val clamped = minutes.coerceIn(GRACE_MINUTES_MIN, GRACE_MINUTES_MAX)
+        prefs.edit().putInt(KEY_GRACE_MINUTES, clamped).apply()
     }
 
     fun isUnlockAllApps(): Boolean = prefs.getBoolean(KEY_UNLOCK_ALL_APPS, false)
@@ -461,6 +473,8 @@ class SecurityVault(context: Context) {
         const val LOCK_MODE_UNTIL_SCREEN_OFF = "until_screen_off"
         const val LOCK_MODE_GRACE_TIME = "grace_time"
         val GRACE_OPTIONS_MINUTES = listOf(1, 5, 15, 30)
+        const val GRACE_MINUTES_MIN = 1
+        const val GRACE_MINUTES_MAX = 60
 
         private const val KEY_ONBOARDED = "onboarded"
         private const val KEY_PRIMARY_METHOD = "primary_method"

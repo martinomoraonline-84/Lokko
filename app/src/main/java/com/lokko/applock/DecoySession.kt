@@ -1,7 +1,10 @@
 package com.lokko.applock
 
+import android.content.Context
+import android.content.Intent
+
 /**
- * Estado de sesión del Modo Señuelo. Vive SOLO en memoria (proceso): nunca se
+ * Estado de sesión de la clave fantasma. Vive SOLO en memoria (proceso): nunca se
  * escribe en disco, así que al reiniciar la app toda sesión arranca como
  * maestra hasta que se introduzca una clave.
  */
@@ -58,4 +61,21 @@ fun applyPinAuthResult(vault: SecurityVault, result: PinAuthResult) {
 fun applyBiometricAuthSuccess(vault: SecurityVault) {
     DecoySession.activateMaster()
     vault.setBiometricDecoyLockout(false)
+}
+
+/** Abre la app elegida para la clave fantasma (la primera de la lista). */
+object GhostPinLauncher {
+    fun launchGhostApp(context: Context, vault: SecurityVault): Boolean {
+        val pkg = vault.getDecoyLockedPackages().sorted().firstOrNull() ?: return false
+        return launchPackage(context, pkg)
+    }
+
+    fun launchPackage(context: Context, pkg: String): Boolean {
+        val intent = context.packageManager.getLaunchIntentForPackage(pkg) ?: return false
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        return runCatching {
+            context.startActivity(intent)
+            true
+        }.getOrDefault(false)
+    }
 }

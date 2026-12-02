@@ -1,6 +1,6 @@
 package com.lokko.applock
 
-import android.app.ActivityManager
+import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -168,32 +168,38 @@ object LockSessionManager {
     }
 
     /**
-     * ¿Sigue viva la app en segundo plano? Primero procesos en ejecución
-     * (importancia < GONE); si no se puede saber, se usa UsageStats como
-     * respaldo (último uso en los últimos 3 minutos) cuando hay permiso de
-     * "Acceso al uso".
+     * ¿Sigue en Recientes (Home) o la han cerrado de verdad (swipe)?
+     * `runningAppProcesses` en Android 8+ no ve otras apps. Se usa UsageEvents:
+     * STOPPED = cerrada; PAUSED/BACKGROUND o RESUMED = sigue viva.
      */
     fun isAppAlive(context: Context, pkg: String): Boolean {
-        try {
-            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-            val alive = am.runningAppProcesses?.any { proc ->
-                proc.importance < ActivityManager.RunningAppProcessInfo.IMPORTANCE_GONE &&
-                    (
-                        proc.processName?.startsWith(pkg) == true ||
-                            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && proc.pkgList?.contains(pkg) == true)
-                        )
-            }
-            if (alive == true) return true
-        } catch (_: Exception) {
+        if (pkg == currentForeground) return true
+        if (!LokkoPermissions.hasUsageAccess(context)) {
+            // Sin acceso de uso no sabemos si la han matado: Home cuenta como
+            // "sigue en Recientes" (no re-bloquea). El swipe sí se ve con el permiso.
+            return true
         }
         return try {
-            if (!LokkoPermissions.hasUsageAccess(context)) return false
             val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
             val now = System.currentTimeMillis()
-            usm.queryUsageStats(UsageStatsManager.INTERVAL_BEST, now - 3 * 60_000L, now)
-                ?.any { it.packageName == pkg && now - it.lastTimeUsed <= 3 * 60_000L } == true
+            val events = usm.queryEvents(now - 15 * 60_000L, now)
+            val ev = UsageEvents.Event()
+            var lastType = -1
+            while (events.hasNextEvent()) {
+                events.getNextEvent(ev)
+                if (ev.packageName == pkg) lastType = ev.eventType
+            }
+            when (lastType) {
+                -1 -> false
+                UsageEvents.Event.ACTIVITY_STOPPED -> false
+                UsageEvents.Event.MOVE_TO_FOREGROUND,
+                UsageEvents.Event.ACTIVITY_RESUMED,
+                UsageEvents.Event.MOVE_TO_BACKGROUND,
+                UsageEvents.Event.ACTIVITY_PAUSED -> true
+                else -> lastType != UsageEvents.Event.ACTIVITY_STOPPED
+            }
         } catch (_: Exception) {
-            false
+            true
         }
     }
 

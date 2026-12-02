@@ -43,12 +43,21 @@ class AppLockAccessibilityService : AccessibilityService() {
         )
 
         fun isTransientEvent(pkg: String, className: String): Boolean {
+            if (isHomeOrRecents(pkg, className, emptySet())) return false
             if (pkg in TRANSIENT_PACKAGES || pkg.startsWith("com.android.permissioncontroller")) return true
             val p = pkg.lowercase()
             val c = className.lowercase()
             // Teclados (IME) de cualquier fabricante y ventanas de autocompletado
             if ("inputmethod" in p || "inputmethod" in c || ".ime." in p || "keyboard" in p) return true
             return false
+        }
+
+        /** Home o pantalla de Recientes: el usuario salió de la app. */
+        fun isHomeOrRecents(pkg: String, className: String, homes: Set<String>): Boolean {
+            if (pkg in homes) return true
+            val c = className.lowercase()
+            return "recents" in c || "recentapps" in c ||
+                (c.contains("overview") && ("systemui" in pkg || "launcher" in pkg.lowercase()))
         }
     }
 
@@ -84,14 +93,14 @@ class AppLockAccessibilityService : AccessibilityService() {
         val className = event.className?.toString() ?: ""
 
         if (pkg == packageName) return                 // nuestras propias pantallas
-        // Filtro de transitorios: teclado, diálogos del sistema, barra de
-        // estado… Los cambios de actividad DENTRO de la misma app no disparan
-        // nada porque el paquete no cambia (mismo pkg que el foreground actual).
-        if (isTransientEvent(pkg, className)) return
-        if (homePackages.contains(pkg)) return         // launcher / inicio
+        val homeOrRecents = isHomeOrRecents(pkg, className, homePackages)
+        // Filtro de transitorios: teclado, diálogos, barra de estado.
+        // Home y Recientes NO son transitorios: marcan que se salió de la app.
+        if (!homeOrRecents && isTransientEvent(pkg, className)) return
         if (!::vault.isInitialized) vault = SecurityVault(this)
 
         LockSessionManager.onForegroundPackage(this, vault, pkg)
+        if (homeOrRecents) return
 
         // La lista real (locked_packages) nunca se filtra ni se toca: en sesión
         // señuelo solo cambia QUÉ conjunto se consulta al decidir el bloqueo.

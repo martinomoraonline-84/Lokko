@@ -15,8 +15,8 @@ android {
         applicationId = "com.lokko.applock"
         minSdk = 26
         targetSdk = 37
-        versionCode = 91
-        versionName = "9.1.0"
+        versionCode = 92
+        versionName = "9.1.1"
         vectorDrawables.useSupportLibrary = true
     }
 

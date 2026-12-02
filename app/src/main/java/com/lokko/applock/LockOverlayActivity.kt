@@ -129,9 +129,20 @@ class LockOverlayActivity : FragmentActivity() {
                             // Clasifica la clave: maestra (sesión completa),
                             // señuelo (modo espejo) o inválida.
                             when (val result = vault.classifyPin(pin)) {
-                                PinAuthResult.MASTER, PinAuthResult.DECOY -> {
+                                PinAuthResult.MASTER -> {
                                     applyPinAuthResult(vault, result)
                                     unlock()
+                                }
+                                PinAuthResult.DECOY -> {
+                                    applyPinAuthResult(vault, result)
+                                    val ghost = vault.getDecoyLockedPackages()
+                                    if (targetPackage in ghost) {
+                                        unlock()
+                                    } else {
+                                        GhostPinLauncher.launchGhostApp(this@LockOverlayActivity, vault)
+                                        LockSessionManager.overlayShowing = false
+                                        finish()
+                                    }
                                 }
                                 PinAuthResult.INVALID -> {
                                     pin = ""

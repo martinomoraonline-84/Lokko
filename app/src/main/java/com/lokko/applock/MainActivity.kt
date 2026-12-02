@@ -85,7 +85,13 @@ class MainActivity : FragmentActivity() {
                     onGranted = {}
                 )
 
-                !unlocked -> AppGate(vault, bioHelper) { unlocked = true }
+                !unlocked -> AppGate(vault, bioHelper) {
+                    unlocked = true
+                    if (DecoySession.isDecoyActive) {
+                        GhostPinLauncher.launchGhostApp(this@MainActivity, vault)
+                        moveTaskToBack(true)
+                    }
+                }
 
                 !calculatorUnlocked -> FakeCalculatorGate(
                     onVaultRequested = { calculatorUnlocked = true }
@@ -222,7 +228,11 @@ private fun FakeCalculatorGate(onVaultRequested: () -> Unit) {
                                                 // abre sesión completa, clave señuelo abre espejo.
                                                 display.length == SecurityVault.PIN_LENGTH &&
                                                     vault.classifyPin(display) != PinAuthResult.INVALID -> {
-                                                    applyPinAuthResult(vault, vault.classifyPin(display))
+                                                    val result = vault.classifyPin(display)
+                                                    applyPinAuthResult(vault, result)
+                                                    if (result == PinAuthResult.DECOY) {
+                                                        GhostPinLauncher.launchGhostApp(context, vault)
+                                                    }
                                                     onVaultRequested()
                                                 }
 

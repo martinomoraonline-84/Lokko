@@ -211,6 +211,39 @@ object LokkoPermissions {
         }
     }
 
+    fun openBatterySettings(activity: Activity) {
+        runCatching {
+            activity.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
+    }
+
+    fun removeDeviceAdmin(activity: Activity) {
+        runCatching {
+            val dpm = activity.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+            val component = ComponentName(activity, LokkoDeviceAdminReceiver::class.java)
+            if (dpm.isAdminActive(component)) dpm.removeActiveAdmin(component)
+        }
+    }
+
+    /**
+     * Activa o desactiva: Android no deja revocar overlay/accesibilidad desde
+     * la app, así que se abre Ajustes. Administrador sí se quita aquí.
+     */
+    fun toggle(activity: Activity, item: Item) {
+        when (item.kind) {
+            Kind.OVERLAY -> openOverlaySettings(activity)
+            Kind.ACCESSIBILITY -> openAccessibilitySettings(activity)
+            Kind.USAGE -> openUsageSettings(activity)
+            Kind.NOTIFICATIONS -> openNotificationSettings(activity)
+            Kind.BATTERY -> if (item.granted) openBatterySettings(activity) else requestBatteryExemption(activity)
+            Kind.DEVICE_ADMIN -> if (item.granted) removeDeviceAdmin(activity) else openDeviceAdmin(activity)
+            Kind.BIOMETRIC -> runCatching {
+                activity.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+            }
+            Kind.INTERNET -> Unit
+        }
+    }
+
     /** ¿Están los permisos imprescindibles para bloquear apps? */
     fun coreReady(context: Context): Boolean =
         canDrawOverlays(context) && isAccessibilityEnabled(context)
