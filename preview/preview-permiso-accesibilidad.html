@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --bg1:#FFF8F2; --bg2:#FFDDC0;
+    --glass:rgba(255,255,255,.96); --glass2:rgba(255,255,255,.55);
+    --accent:#FF8C5A; --accent2:#FF7A45;
+    --ink:#4A2E20; --ink2:#8C624C;
+    --success:#2E9E6B; --danger:#E0503F;
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased;}
+  html,body{margin:0;padding:0;}
+  body{
+    width:1456px;height:1250px;overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,sans-serif;
+    background:
+      radial-gradient(1200px 800px at 50% -10%, #4a3226 0%, rgba(74,50,38,0) 60%),
+      radial-gradient(900px 700px at 50% 120%, #3b2417 0%, rgba(59,36,23,0) 65%),
+      linear-gradient(160deg,#241a13 0%,#150f0b 45%,#1d1410 100%);
+    color:var(--ink);
+  }
+  .stage{display:flex;justify-content:center;gap:30px;padding:34px 26px 0;}
+  .phone{position:relative;border-radius:56px;padding:10px;background:linear-gradient(160deg,#3b332d,#14100d 45%,#2a2420);
+    box-shadow:0 40px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06) inset;flex:0 0 auto;
+    width:450px;height:1140px;}
+  .screen{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;
+    background:
+      radial-gradient(420px 380px at 12% 6%, rgba(255,184,148,.45), transparent 70%),
+      radial-gradient(420px 380px at 92% 92%, rgba(255,158,109,.28), transparent 70%),
+      linear-gradient(180deg,var(--bg1) 0%,#FFF2E6 45%,var(--bg2) 100%);}
+  .island{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:120px;height:34px;border-radius:19px;background:#070605;z-index:9;}
+  .content{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 22px 40px;}
+
+  .shield{width:150px;height:150px;margin-bottom:14px;}
+  h1{font-size:26px;line-height:1.2;margin:0 0 12px;text-align:center;letter-spacing:-.4px;}
+  .body{font-size:15px;line-height:1.45;color:var(--ink2);text-align:center;margin:0 0 26px;}
+
+  .card{width:100%;background:var(--glass);border:1px solid rgba(255,255,255,.95);border-radius:26px;
+    padding:18px;box-shadow:0 16px 34px rgba(180,110,70,.16), inset 0 1px 0 #fff;}
+  .status{display:flex;align-items:center;gap:10px;border-radius:15px;padding:13px;margin-bottom:18px;}
+  .status.off{background:rgba(224,80,63,.12);}
+  .status.on{background:rgba(46,158,107,.12);}
+  .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto;}
+  .status.off .dot{background:var(--danger);} .status.on .dot{background:var(--success);}
+  .status span{font-size:13px;font-weight:800;}
+  .status.off span{color:var(--danger);} .status.on span{color:var(--success);}
+
+  .btn{height:56px;border-radius:17px;display:grid;place-items:center;color:#fff;font-size:16px;font-weight:800;
+    box-shadow:0 10px 22px rgba(255,122,69,.35);}
+  .btn.orange{background:linear-gradient(180deg,#FFA679,#FF7A45);}
+  .btn.green{background:linear-gradient(180deg,#3FB37C,#2E9E6B);box-shadow:0 10px 22px rgba(46,158,107,.32);}
+
+  .link{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--ink2);padding:12px 0 2px;}
+  .skip{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--accent);padding:8px 0 0;}
+
+  /* diálogo */
+  .scrim{position:absolute;inset:0;background:rgba(20,14,10,.45);z-index:20;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .dialog{width:100%;background:#FFFBF7;border-radius:30px;padding:22px 20px;box-shadow:0 30px 60px rgba(0,0,0,.4);}
+  .dialog h2{font-size:18px;margin:0 0 16px;letter-spacing:-.3px;}
+  .step{display:flex;gap:11px;margin-bottom:13px;}
+  .num{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:800;
+    display:grid;place-items:center;flex:0 0 auto;}
+  .step p{margin:0;font-size:14px;line-height:1.35;}
+  .dialog .ok{margin-top:6px;text-align:right;color:var(--accent);font-weight:800;font-size:14px;padding:8px 4px;}
+  .label{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:1.2px;color:rgba(74,46,32,.35);font-weight:700;z-index:5;}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- 1) PERMISO DESACTIVADO -->
+  <div class="phone">
+    <div class="screen">
+      <div class="island"></div>
+      <div class="content">
+        <div class="shield" id="shieldA"></div>
+        <h1>Permiso requerido para bloquear apps</h1>
+        <p class="body">Lokko necesita el Servicio de Accesibilidad para detectar cuándo abres una app bloqueada. Sin este permiso, la app no puede guardar tus configuraciones ni funcionar.</p>
+        <div class="card">
+          <div class="status off"><div class="dot"></div><span>Servicio de Accesibilidad desactivado</span></div>
+          <div class="btn orange">Activar Accesibilidad</div>
+          <div class="link">¿El interruptor está bloqueado?</div>
+          <div class="skip">Saltar por ahora</div>
+        </div>
+      </div>
+      <div class="label">1 · PERMISO DESACTIVADO</div>
+    </div>
+  </div>
+
+  <!-- 2) PERMISO ACTIVADO -->
+  <div class="phone">
+    <div class="screen">
+      <div class="island"></div>
+      <div class="content">
+        <div class="shield" id="shieldB"></div>
+        <h1>Permiso requerido para bloquear apps</h1>
+        <p class="body">Lokko necesita el Servicio de Accesibilidad para detectar cuándo abres una app bloqueada. Sin este permiso, la app no puede guardar tus configuraciones ni funcionar.</p>
+        <div class="card">
+          <div class="status on"><div class="dot"></div><span>Servicio de Accesibilidad activado</span></div>
+          <div class="btn green">Continuar</div>
+          <div class="link">¿El interruptor está bloqueado?</div>
+        </div>
+      </div>
+      <div class="label">2 · PERMISO ACTIVADO (AUTO)</div>
+    </div>
+  </div>
+
+  <!-- 3) DIÁLOGO DE AYUDA -->
+  <div class="phone">
+    <div class="screen">
+      <div class="island"></div>
+      <div class="content">
+        <div class="shield" id="shieldC"></div>
+        <h1>Permiso requerido para bloquear apps</h1>
+        <p class="body">Lokko necesita el Servicio de Accesibilidad para detectar cuándo abres una app bloqueada.</p>
+        <div class="card">
+          <div class="status off"><div class="dot"></div><span>Servicio de Accesibilidad desactivado</span></div>
+          <div class="btn orange">Activar Accesibilidad</div>
+          <div class="link">¿El interruptor está bloqueado?</div>
+        </div>
+      </div>
+      <div class="scrim">
+        <div class="dialog">
+          <h2>Desbloquear el interruptor</h2>
+          <div class="step"><div class="num">1</div><p>Ve a Ajustes del teléfono.</p></div>
+          <div class="step"><div class="num">2</div><p>Entra en Aplicaciones → Lokko.</p></div>
+          <div class="step"><div class="num">3</div><p>Toca los tres puntos (⋮) arriba a la derecha.</p></div>
+          <div class="step"><div class="num">4</div><p>Selecciona «Permitir ajustes restringidos».</p></div>
+          <div class="step"><div class="num">5</div><p>Vuelve a Accesibilidad y activa Lokko.</p></div>
+          <div class="ok">Entendido</div>
+        </div>
+      </div>
+      <div class="label">3 · AYUDA ANDROID 13+</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function shield(){
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%">
+    <defs>
+      <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+        <stop offset="55%" stop-color="rgba(255,140,90,.32)"/><stop offset="100%" stop-color="rgba(255,140,90,0)"/>
+      </radialGradient>
+      <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FF8C5A"/><stop offset="100%" stop-color="#FF7A45"/>
+      </linearGradient>
+    </defs>
+    <circle cx="50" cy="50" r="48" fill="url(#halo)"/>
+    <path d="M50,6 L86,20 L86,52 C86,76 72,90 50,97 C28,90 14,76 14,52 L14,20 Z"
+      fill="url(#sh)" stroke="#FFFFFF" stroke-width="2.4"/>
+    <path d="M33,52 L46,64 L68,38" fill="none" stroke="#FFFFFF" stroke-width="6"
+      stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+['shieldA','shieldB','shieldC'].forEach(id=>document.getElementById(id).innerHTML=shield());
+</script>
+</body>
+</html>

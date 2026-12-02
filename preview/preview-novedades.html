@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --bg1:#FFF8F2; --bg2:#FFDDC0; --glass:rgba(255,255,255,.76); --glass2:rgba(255,255,255,.55);
+    --accent:#FF8A5C; --ink:#4A2E20; --ink2:#8C624C;
+    --night1:#12100e; --night2:#2a1c14; --key:#5A4536; --gold:#F5B841;
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased;}
+  html,body{margin:0;padding:0;}
+  body{
+    width:1456px;height:1520px;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,sans-serif;
+    background:
+      radial-gradient(1200px 700px at 50% -8%, #4a3226 0%, rgba(74,50,38,0) 60%),
+      radial-gradient(1000px 700px at 50% 112%, #3a2417 0%, rgba(58,36,23,0) 62%),
+      linear-gradient(165deg,#251b14 0%,#150f0b 50%,#1e1511 100%);
+    color:var(--ink);padding:26px 30px;
+  }
+  h2.title{color:#F4E7DC;font-size:19px;margin:0 0 4px;letter-spacing:-.2px;}
+  p.sub{color:#B79C89;font-size:12.5px;margin:0 0 20px;}
+  .grid{display:grid;grid-template-columns:repeat(3,440px);gap:30px 34px;justify-content:center;}
+  .phone{
+    position:relative;width:440px;height:700px;border-radius:46px;padding:9px;
+    background:linear-gradient(160deg,#3b332d,#14100d 45%,#2a2420);
+    box-shadow:0 30px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06) inset;
+  }
+  .screen{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;}
+  .screen.light{background:linear-gradient(180deg,var(--bg1),#FFF2E6 40%,var(--bg2));}
+  .screen.dark{background:radial-gradient(340px 260px at 50% 18%,rgba(255,140,90,.11),rgba(255,140,90,0) 72%),linear-gradient(180deg,var(--night1),#1b1310 55%,var(--night2));}
+  .island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:104px;height:27px;border-radius:18px;background:#070605;z-index:9;}
+  .body{padding:52px 16px 14px;height:100%;display:flex;flex-direction:column;gap:10px;overflow:hidden;}
+  .card{background:var(--glass);border:1px solid rgba(255,255,255,.85);border-radius:19px;padding:13px;box-shadow:0 9px 18px rgba(180,110,70,.12), inset 0 1px 0 rgba(255,255,255,.9);}
+  .card.soft{background:var(--glass2);border-color:rgba(255,255,255,.6);}
+  .head{display:flex;align-items:center;gap:9px;}
+  .head .croc{width:52px;height:52px;}
+  .head .t{font-size:19px;font-weight:800;letter-spacing:-.4px;line-height:1.05;}
+  .head .s{font-size:9.5px;color:var(--ink2);}
+  .bars{display:flex;gap:4px;margin-top:8px;}
+  .bar{height:4px;border-radius:9px;background:rgba(74,46,32,.12);width:9px;}
+  .bar.on{background:var(--accent);width:20px;}
+  .k{font-size:13.5px;font-weight:800;}
+  .k2{font-size:9.5px;color:var(--ink2);line-height:1.3;}
+  .method{display:flex;align-items:center;gap:9px;border:1px solid rgba(74,46,32,.12);border-radius:13px;padding:9px;margin-top:7px;background:rgba(255,255,255,.5);}
+  .method.sel{border-color:var(--accent);background:rgba(255,138,92,.14);}
+  .glyph{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.85);font-size:11px;font-weight:800;color:var(--ink);flex:0 0 auto;}
+  .method.sel .glyph{background:var(--accent);color:#fff;}
+  .radio{width:13px;height:13px;border-radius:50%;border:1.6px solid rgba(74,46,32,.35);margin-left:auto;flex:0 0 auto;}
+  .radio.on{border-color:var(--accent);background:radial-gradient(circle,#FF8A5C 42%,transparent 44%);}
+  .btn{height:38px;border-radius:13px;background:var(--accent);color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center;margin-top:auto;box-shadow:0 8px 16px rgba(255,138,92,.32);}
+  .btn.ghost{background:rgba(255,255,255,.6);color:var(--ink);border:1px solid rgba(74,46,32,.12);box-shadow:none;}
+  .dots{display:flex;gap:10px;justify-content:center;margin:6px 0 4px;}
+  .dot{width:9px;height:9px;border-radius:50%;background:rgba(74,46,32,.14);}
+  .dot.on{background:var(--accent);}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+  .key{height:44px;border-radius:13px;background:rgba(255,255,255,.68);border:1px solid rgba(74,46,32,.09);display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--ink);}
+  .key.acc{background:rgba(255,138,92,.2);color:#C2542A;}
+  .field{border:1px solid rgba(74,46,32,.14);border-radius:11px;padding:8px 10px;font-size:10px;color:var(--ink2);background:rgba(255,255,255,.55);}
+  .chips{display:flex;gap:4px;overflow:hidden;margin:6px 0;}
+  .chip{font-size:7px;padding:3px 6px;border-radius:9px;background:rgba(255,255,255,.7);border:1px solid rgba(74,46,32,.1);color:var(--ink2);white-space:nowrap;}
+  .chip.on{background:var(--accent);color:#fff;border-color:transparent;}
+  .pill{font-size:8px;font-weight:800;padding:3px 7px;border-radius:9px;background:rgba(46,158,107,.15);color:#2E9E6B;}
+  .pill.off{background:rgba(74,46,32,.09);color:var(--ink2);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .camobtn{border:1px solid rgba(255,255,255,.8);border-radius:15px;background:rgba(255,255,255,.7);padding:8px;display:flex;flex-direction:column;align-items:center;gap:5px;}
+  .camobtn.on{border-color:var(--accent);background:rgba(255,138,92,.14);}
+  .camobtn .nm{font-size:8.5px;font-weight:800;}
+  .camobtn svg{width:34px;height:34px;border-radius:9px;}
+  .perm{display:flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.8);border-radius:12px;background:rgba(255,255,255,.68);padding:8px 9px;}
+  .perm .st{width:7px;height:7px;border-radius:50%;background:#2E9E6B;flex:0 0 auto;}
+  .perm .st.bad{background:#E0503F;}
+  .perm .nm{font-size:9.5px;font-weight:700;flex:1;}
+  .perm .ok{font-size:7.5px;font-weight:800;color:#2E9E6B;background:rgba(46,158,107,.14);padding:2px 6px;border-radius:7px;}
+  .perm .act{font-size:7.5px;font-weight:800;color:var(--accent);background:rgba(255,138,92,.16);padding:2px 6px;border-radius:7px;}
+  .caption{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:8.5px;letter-spacing:.8px;color:rgba(74,46,32,.35);}
+  .caption.d{color:rgba(255,255,255,.32);}
+  .dn{color:#FDF6F1;} .dn2{color:#C9B9AD;}
+</style>
+</head>
+<body>
+<h2 class="title">Lokko 2.1 · Novedades</h2>
+<p class="sub">Niveles de seguridad (clave de 6 números · patrón · huella), 2 preguntas personalizables, correo verificado e iconos de camuflaje.</p>
+
+<div class="grid">
+
+  <!-- 1. Nivel de seguridad -->
+  <div class="phone"><div class="screen light"><div class="island"></div><div class="body">
+    <div class="card soft">
+      <div class="head">
+        <div class="croc" id="c1"></div>
+        <div><div class="t">Lokko</div><div class="s">Configuración guiada</div></div>
+      </div>
+      <div class="bars"><div class="bar on"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+    </div>
+    <div class="card">
+      <div class="k">Elige tu nivel de seguridad</div>
+      <div class="k2" style="margin-top:3px;">Lokko admite 3 formas de desbloqueo. Puedes cambiarlas luego.</div>
+      <div class="method sel"><div class="glyph">••••</div><div><div style="font-size:10px;font-weight:800;">Clave de 6 números</div><div style="font-size:8px;color:var(--ink2);">Teclado numérico del teléfono</div></div><div class="radio on"></div></div>
+      <div class="method"><div class="glyph">⌗</div><div><div style="font-size:10px;font-weight:800;">Patrón de dibujo</div><div style="font-size:8px;color:var(--ink2);">Une 4+ puntos en 3×3</div></div><div class="radio"></div></div>
+      <div class="method"><div class="glyph">☝</div><div><div style="font-size:10px;font-weight:800;">Huella del teléfono</div><div style="font-size:8px;color:var(--ink2);">Usa la huella registrada</div></div><div class="radio"></div></div>
+      <div class="btn">Continuar</div>
+    </div>
+    <div class="caption">1 · NIVEL DE SEGURIDAD</div>
+  </div></div></div>
+
+  <!-- 2. Clave de 6 -->
+  <div class="phone"><div class="screen light"><div class="island"></div><div class="body">
+    <div class="card soft">
+      <div class="head">
+        <div class="croc" id="c2"></div>
+        <div><div class="t">Clave de 6</div><div class="s">Se pide 2 veces</div></div>
+      </div>
+    </div>
+    <div class="card" style="flex:1;display:flex;flex-direction:column;">
+      <div class="k">Crea tu clave de 6 números</div>
+      <div class="k2" style="margin-top:3px;">La usarás para abrir Lokko y las apps protegidas.</div>
+      <div class="dots">
+        <div class="dot on"></div><div class="dot on"></div><div class="dot on"></div>
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      <div class="keys" style="margin-top:8px;">
+        <div class="key">1</div><div class="key">2</div><div class="key">3</div>
+        <div class="key">4</div><div class="key">5</div><div class="key">6</div>
+        <div class="key">7</div><div class="key">8</div><div class="key">9</div>
+        <div class="key acc">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C2542A" stroke-width="1.8" stroke-linecap="round"><path d="M12 5c-2 0-3.7 1-4.6 2.6"/><path d="M17 7.3A6.4 6.4 0 0 0 5.8 11c0 4.2-.6 5.9-1.3 7.1"/><path d="M12 8.2a3.5 3.5 0 0 0-3.5 3.5c0 4.6-.9 6.1-1.5 6.9"/><path d="M9.6 11.6c0 3.3-.7 5.4-1.8 7.1"/><path d="M12 11.2a1.3 1.3 0 0 0-1.3 1.3c0 4-.6 5.7-1.5 7.2"/></svg>
+        </div>
+        <div class="key">0</div>
+        <div class="key">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4A2E20" stroke-width="1.7" stroke-linejoin="round"><path d="M8.4 5h12v14h-12l-5-7 5-7z"/><path d="M12.2 9.4l4.6 5.2M16.8 9.4l-4.6 5.2"/></svg>
+        </div>
+      </div>
+      <div class="btn">Continuar</div>
+    </div>
+    <div class="caption">2 · CLAVE DE 6 NÚMEROS</div>
+  </div></div></div>
+
+  <!-- 3. Patrón -->
+  <div class="phone"><div class="screen dark"><div class="island"></div><div class="body">
+    <div class="card" style="background:linear-gradient(180deg,rgba(88,68,53,.95),rgba(60,45,34,.95));border-color:rgba(255,255,255,.08);">
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div class="croc" id="c3" style="width:76px;height:76px;"></div>
+        <div style="font-size:20px;font-weight:800;color:#FDF6F1;margin-top:8px;letter-spacing:-.4px;">Dibuja tu patrón</div>
+        <div style="font-size:9.5px;color:#C9B9AD;margin-top:2px;">Une al menos 4 puntos · se pide 2 veces</div>
+      </div>
+      <div style="margin:12px auto 0;width:190px;">
+        <svg viewBox="0 0 190 190" width="190" height="190">
+          <line x1="32" y1="32" x2="158" y2="32" stroke="#FF8A5C" stroke-width="5" stroke-linecap="round"/>
+          <line x1="158" y1="32" x2="95" y2="95" stroke="#FF8A5C" stroke-width="5" stroke-linecap="round"/>
+          <line x1="95" y1="95" x2="32" y2="158" stroke="#FF8A5C" stroke-width="5" stroke-linecap="round"/>
+          <line x1="32" y1="158" x2="158" y2="158" stroke="#FF8A5C" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="32" cy="32" r="11" fill="#FF8A5C"/><circle cx="32" cy="32" r="3.4" fill="#fff"/>
+          <circle cx="95" cy="32" r="11" fill="#FF8A5C"/><circle cx="95" cy="32" r="3.4" fill="#fff"/>
+          <circle cx="158" cy="32" r="11" fill="#FF8A5C"/><circle cx="158" cy="32" r="3.4" fill="#fff"/>
+          <circle cx="32" cy="95" r="8" fill="#6B5445"/>
+          <circle cx="95" cy="95" r="11" fill="#FF8A5C"/><circle cx="95" cy="95" r="3.4" fill="#fff"/>
+          <circle cx="158" cy="95" r="8" fill="#6B5445"/>
+          <circle cx="32" cy="158" r="11" fill="#FF8A5C"/><circle cx="32" cy="158" r="3.4" fill="#fff"/>
+          <circle cx="95" cy="158" r="8" fill="#6B5445"/>
+          <circle cx="158" cy="158" r="11" fill="#FF8A5C"/><circle cx="158" cy="158" r="3.4" fill="#fff"/>
+        </svg>
+      </div>
+      <div class="btn" style="margin-top:12px;">Suelta el dedo para validar</div>
+    </div>
+    <div class="caption d">3 · PATRÓN DE DIBUJO</div>
+  </div></div></div>
+
+  <!-- 4. Preguntas -->
+  <div class="phone"><div class="screen light"><div class="island"></div><div class="body">
+    <div class="card">
+      <div class="k">2 preguntas de seguridad</div>
+      <div class="k2" style="margin-top:3px;">Elige una sugerencia o escribe la tuya. Junto al correo sirven para recuperar la bóveda.</div>
+      <div style="margin-top:9px;border:1px solid rgba(74,46,32,.12);border-radius:12px;background:rgba(255,255,255,.55);padding:9px;">
+        <div style="font-size:8px;font-weight:800;color:var(--accent);">PREGUNTA 1</div>
+        <div class="chips"><div class="chip on">¿Ciudad donde naciste?</div><div class="chip">Mascota</div><div class="chip">Colegio</div><div class="chip">+</div></div>
+        <div class="field">¿En qué ciudad naciste?</div>
+        <div class="field" style="margin-top:5px;color:rgba(140,98,76,.65);">Tu respuesta</div>
+      </div>
+      <div style="margin-top:7px;border:1px solid rgba(74,46,32,.12);border-radius:12px;background:rgba(255,255,255,.55);padding:9px;">
+        <div style="font-size:8px;font-weight:800;color:var(--accent);">PREGUNTA 2</div>
+        <div class="chips"><div class="chip">¿Primera mascota?</div><div class="chip on">Escribir la mía</div><div class="chip">+</div></div>
+        <div class="field">¿Nombre de tu perro de la infancia?</div>
+        <div class="field" style="margin-top:5px;color:rgba(140,98,76,.65);">Tu respuesta</div>
+      </div>
+      <div class="btn" style="margin-top:10px;">Guardar preguntas</div>
+    </div>
+    <div class="caption">4 · 2 PREGUNTAS PERSONALIZABLES</div>
+  </div></div></div>
+
+  <!-- 5. Camuflaje -->
+  <div class="phone"><div class="screen light"><div class="island"></div><div class="body">
+    <div class="card soft">
+      <div class="head">
+        <div class="croc" id="c4"></div>
+        <div><div class="t">Camuflaje</div><div class="s">Iconos que verá el launcher</div></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="camobtn on">
+        <svg viewBox="0 0 108 108"><rect width="108" height="108" rx="24" fill="#FFE9D6"/><circle cx="54" cy="54" r="38" fill="#FFC9A3"/><ellipse cx="54" cy="62" rx="30" ry="20" fill="#74C69D"/><circle cx="38" cy="36" r="9" fill="#95D5B2" stroke="#2D6A4F" stroke-width="2"/><circle cx="58" cy="35" r="9" fill="#95D5B2" stroke="#2D6A4F" stroke-width="2"/><line x1="26" y1="62" x2="82" y2="60" stroke="#1F5C43" stroke-width="3"/><rect x="72" y="53" width="9" height="16" rx="3" fill="#FF8C5A"/></svg>
+        <div class="nm">Lokko</div><div class="pill">Activo</div>
+      </div>
+      <div class="camobtn">
+        <svg viewBox="0 0 108 108"><rect width="108" height="108" rx="24" fill="#1E272E"/><rect x="20" y="20" width="68" height="26" rx="6" fill="#FF9E6D"/><g fill="#55636E"><rect x="24" y="56" width="16" height="14" rx="3"/><rect x="46" y="56" width="16" height="14" rx="3"/><rect x="68" y="56" width="16" height="14" rx="3"/><rect x="24" y="76" width="16" height="14" rx="3"/><rect x="46" y="76" width="16" height="14" rx="3"/></g><rect x="68" y="76" width="16" height="14" rx="3" fill="#FF8C5A"/></svg>
+        <div class="nm">Calculadora</div><div class="pill off">Usar</div>
+      </div>
+      <div class="camobtn">
+        <svg viewBox="0 0 108 108"><rect width="108" height="108" rx="24" fill="#FFD43B"/><path d="M28 22h46l14 14v50H28z" fill="#FFFDF6"/><path d="M74 22l14 14H78a4 4 0 0 1-4-4z" fill="#FFE3A3"/><g stroke="#FFB03A" stroke-width="4" stroke-linecap="round"><line x1="36" y1="48" x2="80" y2="48"/></g><g stroke="#C9CDD4" stroke-width="3.4" stroke-linecap="round"><line x1="36" y1="60" x2="74" y2="60"/><line x1="36" y1="70" x2="80" y2="70"/><line x1="36" y1="80" x2="62" y2="80"/></g></svg>
+        <div class="nm">Notas</div><div class="pill off">Usar</div>
+      </div>
+      <div class="camobtn">
+        <svg viewBox="0 0 108 108"><rect width="108" height="108" rx="24" fill="#4A9DE8"/><circle cx="40" cy="34" r="16" fill="#FFD65A"/><path d="M36 80a12 12 0 0 1 0-26 16 16 0 0 1 29-3 11 11 0 0 1 15 11 11 11 0 0 1-1 18z" fill="#fff"/></svg>
+        <div class="nm">Clima</div><div class="pill off">Usar</div>
+      </div>
+      <div class="camobtn">
+        <svg viewBox="0 0 108 108"><rect width="108" height="108" rx="24" fill="#FF7A59"/><circle cx="34" cy="66" r="13" fill="#fff"/><circle cx="64" cy="60" r="12" fill="#fff"/><path d="M45 66V30l30-6v30" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/></svg>
+        <div class="nm">Música</div><div class="pill off">Usar</div>
+      </div>
+      <div class="camobtn">
+        <svg viewBox="0 0 108 108"><rect width="108" height="108" rx="24" fill="#fff"/><path d="M0 24h108v22H0z" fill="#E03131"/><rect x="24" y="60" width="16" height="14" rx="3" fill="#F1F3F5"/><rect x="46" y="60" width="16" height="14" rx="3" fill="#F1F3F5"/><rect x="68" y="60" width="16" height="14" rx="3" fill="#F1F3F5"/><rect x="24" y="80" width="16" height="14" rx="3" fill="#F1F3F5"/><rect x="46" y="80" width="16" height="14" rx="3" fill="#E03131"/><rect x="68" y="80" width="16" height="14" rx="3" fill="#F1F3F5"/></svg>
+        <div class="nm">Calendario</div><div class="pill off">Usar</div>
+      </div>
+    </div>
+    <div class="card soft" style="padding:9px;">
+      <div style="font-size:8.5px;color:var(--ink2);">El paquete <b>com.lokko.applock</b> no cambia: solo el icono y el nombre del acceso directo.</div>
+    </div>
+    <div class="caption">5 · ICONOS DE CAMUFLAJE</div>
+  </div></div></div>
+
+  <!-- 6. Permisos -->
+  <div class="phone"><div class="screen light"><div class="island"></div><div class="body">
+    <div class="card soft">
+      <div class="head">
+        <div class="croc" id="c5"></div>
+        <div><div class="t">Permisos</div><div class="s">Android 17 · API 37</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="k">Bloqueo activo</div>
+      <div class="k2" style="margin-top:2px;">Lokko puede bloquear apps ahora mismo.</div>
+      <div class="btn ghost" style="margin-top:8px;font-size:9px;">Cómo activarlo en Android 17</div>
+    </div>
+    <div class="perm"><div class="st"></div><div class="nm">Superposición de pantalla</div><div class="ok">OK</div></div>
+    <div class="perm"><div class="st"></div><div class="nm">Servicio de accesibilidad</div><div class="ok">OK</div></div>
+    <div class="perm"><div class="st bad"></div><div class="nm">Acceso de uso</div><div class="act">Activar</div></div>
+    <div class="perm"><div class="st"></div><div class="nm">Notificaciones</div><div class="ok">OK</div></div>
+    <div class="perm"><div class="st bad"></div><div class="nm">Batería sin restricciones</div><div class="act">Activar</div></div>
+    <div class="perm"><div class="st"></div><div class="nm">Huella del teléfono</div><div class="ok">OK</div></div>
+    <div class="caption">6 · PERMISOS ANDROID 17</div>
+  </div></div></div>
+
+</div>
+
+<script>
+function croc(){
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%">
+    <defs>
+      <radialGradient id="bg" cx="50%" cy="42%" r="55%"><stop offset="0%" stop-color="#FFEAD8"/><stop offset="100%" stop-color="#FFC9A3"/></radialGradient>
+      <linearGradient id="hd" x1="20%" y1="35%" x2="70%" y2="82%"><stop offset="0%" stop-color="#9BE3BC"/><stop offset="100%" stop-color="#58BF8A"/></linearGradient>
+    </defs>
+    <circle cx="50" cy="50" r="49" fill="url(#bg)"/>
+    <path d="M16,63 C15,47 27,36 44,35 C52,34.5 60,35.5 67,37.5 C78,40.5 86,47 87,56 L87,66 C86,74 73,80 52,80 C31,80 16,74 16,63 Z" fill="url(#hd)" stroke="#22684B" stroke-width="2.8"/>
+    <circle cx="38" cy="32" r="9.8" fill="#A9EBC7" stroke="#22684B" stroke-width="2.4"/>
+    <ellipse cx="38" cy="32" rx="6.2" ry="6" fill="#fff"/><ellipse cx="38" cy="32" rx="3" ry="3" fill="#15382A"/>
+    <circle cx="58" cy="31" r="9.8" fill="#A9EBC7" stroke="#22684B" stroke-width="2.4"/>
+    <ellipse cx="58" cy="31" rx="6.2" ry="6" fill="#fff"/><ellipse cx="58" cy="31" rx="3" ry="3" fill="#15382A"/>
+    <circle cx="81" cy="45.5" r="1.7" fill="#22684B"/><circle cx="78" cy="49" r="1.7" fill="#22684B"/>
+    <line x1="24" y1="62" x2="84" y2="60" stroke="#1F5C43" stroke-width="3" stroke-linecap="round"/>
+    <rect x="30" y="55.6" width="5.2" height="5.2" rx="1.2" fill="#FDFDFC" stroke="#3C4A43" stroke-width=".6"/>
+    <rect x="39" y="60.6" width="5.2" height="5.2" rx="1.2" fill="#FDFDFC" stroke="#3C4A43" stroke-width=".6"/>
+    <rect x="48" y="55.6" width="5.2" height="5.2" rx="1.2" fill="#FDFDFC" stroke="#3C4A43" stroke-width=".6"/>
+    <rect x="57" y="60.6" width="5.2" height="5.2" rx="1.2" fill="#FDFDFC" stroke="#3C4A43" stroke-width=".6"/>
+    <rect x="66" y="55.6" width="5.2" height="5.2" rx="1.2" fill="#FDFDFC" stroke="#3C4A43" stroke-width=".6"/>
+    <rect x="72" y="52.5" width="10" height="17" rx="3" fill="#FF8A5C" stroke="#1F5C43" stroke-width="1.6"/>
+    <rect x="74.2" y="69" width="5.8" height="17" rx="2.8" fill="#FFB088" stroke="#1F5C43" stroke-width="1.6"/>
+  </svg>`;
+}
+['c1','c2','c3','c4','c5'].forEach(id=>document.getElementById(id).innerHTML=croc());
+</script>
+</body>
+</html>

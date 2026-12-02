@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono para el modo "sin acceso en el launcher" -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M26,6 L82,6 A20,20 0 0 1 102,26 L102,82 A20,20 0 0 1 82,102 L26,102 A20,20 0 0 1 6,82 L6,26 A20,20 0 0 1 26,6 Z" android:fillColor="#5C4A41" />
+    <path android:pathData="M54,30 A24,24 0 1 1 53.9,30 Z" android:strokeColor="#B9A79D" android:strokeWidth="4" android:fillColor="#00000000" />
+    <path android:pathData="M36,36 L72,72" android:strokeColor="#B9A79D" android:strokeWidth="4" android:strokeLineCap="round" />
+</vector>

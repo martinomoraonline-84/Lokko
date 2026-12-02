@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Música · estilo Google (rojo con nota blanca) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path android:pathData="M0,0 L108,0 L108,108 L0,108 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0"
+                android:endX="108" android:endY="108"
+                android:startColor="#FF6B5A" android:endColor="#D93025" />
+        </aapt:attr>
+    </path>
+
+    <path android:pathData="M50,74 A12,10 0 1 1 49.9,74 Z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M60,74 L60,20 A3,3 0 0 1 63,17 L76,20 A3,3 0 0 1 78,23 L78,30 A3,3 0 0 1 75,33 L66,31 L66,74 Z"
+        android:fillColor="#FFFFFF" />
+</vector>

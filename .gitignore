@@ -1,0 +1,41 @@
+# Gradle / Kotlin
+.gradle/
+.gradle-home/
+.kotlin/
+build/
+**/build/
+local.properties
+
+# IDE / macOS
+.idea/
+*.iml
+.DS_Store
+._*
+
+# Firmas. NUNCA quitar estas líneas.
+*.keystore
+*.jks
+debug.keystore
+
+# Instalables: van como Release de GitHub, no en el árbol
+*.apk
+*.aab
+*.apks
+*.ipa
+
+# Firebase / secretos
+*serviceAccount*.json
+.env
+.env.*
+
+# Copia vieja, zips y capturas sueltas en la raíz
+Lokko-Android-Source-v2-OLD/
+*.zip
+/Lokko-*.jpg
+
+# Fuentes sueltas en la raíz: el canónico es app/src
+/*.kt
+/AndroidManifest.xml
+/ic_*.xml
+/app-build.gradle.kts
+/google-services.json

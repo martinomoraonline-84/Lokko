@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --bg1:#FFF8F2; --bg2:#FFDDC0; --glass:rgba(255,255,255,.74); --glass2:rgba(255,255,255,.58);
+    --accent:#FF8A5C; --ink:#4A2E20; --ink2:#8C624C;
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased;}
+  html,body{margin:0;padding:0;}
+  body{
+    width:1456px;height:1300px;overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,sans-serif;
+    background:
+      radial-gradient(1200px 800px at 50% -10%, #4a3226 0%, rgba(74,50,38,0) 60%),
+      radial-gradient(900px 700px at 50% 120%, #3b2417 0%, rgba(59,36,23,0) 65%),
+      linear-gradient(160deg,#241a13 0%,#150f0b 45%,#1d1410 100%);
+    color:var(--ink);
+  }
+  .stage{display:flex;justify-content:center;gap:44px;padding:34px 30px 0;}
+  .phone{position:relative;border-radius:62px;padding:11px;background:linear-gradient(160deg,#3b332d,#14100d 45%,#2a2420);
+    box-shadow:0 40px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06) inset;flex:0 0 auto;}
+  .phone.left{width:580px;height:1000px;}
+  .phone.right{width:580px;height:1010px;}
+  .screen{position:relative;width:100%;height:100%;border-radius:52px;overflow:hidden;
+    background:linear-gradient(180deg,var(--bg1) 0%,#FFF1E4 36%,var(--bg2) 100%);}
+  .island{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:136px;height:36px;border-radius:20px;background:#070605;z-index:9;}
+  .app{padding:70px 20px 0;height:100%;display:flex;flex-direction:column;gap:13px;}
+
+  .card{background:var(--glass);border-radius:25px;padding:16px;border:1px solid rgba(255,255,255,.85);
+    box-shadow:0 12px 26px rgba(180,110,70,.13), inset 0 1px 0 rgba(255,255,255,.9);}
+  .head{display:flex;align-items:center;gap:15px;}
+  .head .croc{width:72px;height:72px;}
+  .head h1{font-size:28px;margin:0;letter-spacing:-.5px;}
+  .head .sub{font-size:13.5px;color:var(--ink2);line-height:1.25;margin-top:2px;}
+  .mode{margin-left:auto;font-size:13px;font-weight:800;color:var(--accent);}
+
+  /* ===== NUEVO MENÚ ===== */
+  .tabs{display:flex;gap:4px;padding:6px;border-radius:20px;background:var(--glass2);
+    border:1px solid rgba(255,255,255,.6);box-shadow:0 10px 22px rgba(180,110,70,.10);}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    padding:7px 2px;border-radius:15px;color:var(--ink2);}
+  .tab span{font-size:10px;font-weight:700;letter-spacing:-.1px;white-space:nowrap;}
+  .tab svg{width:18px;height:18px;}
+  .tab.on{background:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(255,138,92,.38);}
+  .tab.on span{font-weight:800;}
+
+  .search{display:flex;align-items:center;gap:10px;background:var(--glass2);border:1px solid rgba(255,255,255,.65);
+    border-radius:21px;padding:15px 17px;font-size:15px;color:var(--ink2);}
+  .row{display:flex;align-items:center;gap:13px;background:var(--glass);border:1px solid rgba(255,255,255,.85);
+    border-radius:22px;padding:14px 16px;box-shadow:0 10px 20px rgba(180,110,70,.10);}
+  .appicon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;}
+  .row .label{font-size:16px;font-weight:800;}
+  .switch{margin-left:auto;width:52px;height:31px;border-radius:20px;background:var(--accent);position:relative;flex:0 0 auto;}
+  .switch::after{content:"";position:absolute;top:3px;right:4px;width:25px;height:25px;border-radius:50%;background:#fff;}
+  .switch.off{background:rgba(74,46,32,.16);}
+  .switch.off::after{left:4px;right:auto;}
+
+  /* ===== CAMUFLAJE ===== */
+  .sect{font-size:16px;font-weight:800;}
+  .sectsub{font-size:11.5px;color:var(--ink2);margin-top:2px;line-height:1.3;}
+  .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .cam{background:var(--glass);border:1px solid rgba(255,255,255,.85);border-radius:18px;padding:11px 8px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 8px 16px rgba(180,110,70,.09);}
+  .cam.on{border-color:var(--accent);background:rgba(255,138,92,.14);}
+  .cam svg{width:46px;height:46px;border-radius:13px;display:block;}
+  .cname{font-size:9.5px;font-weight:800;letter-spacing:-.1px;}
+  .cpill{font-size:7.5px;font-weight:800;padding:2px 8px;border-radius:9px;background:rgba(46,158,107,.16);color:#2E9E6B;}
+  .cpill.off{background:rgba(74,46,32,.08);color:var(--ink2);}
+  .note{background:var(--glass2);border:1px solid rgba(255,255,255,.6);border-radius:16px;padding:10px 13px;
+    font-size:10px;color:var(--ink2);}
+  .title{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:9.5px;letter-spacing:1.2px;color:rgba(74,46,32,.35);font-weight:700;}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ===== IZQUIERDA: nuevo menú ===== -->
+  <div class="phone left">
+    <div class="screen">
+      <div class="island"></div>
+      <div class="title">NUEVO MENÚ · ICONOS + ETIQUETA</div>
+      <div class="app">
+        <div class="card">
+          <div class="head">
+            <div class="croc" id="crocA"></div>
+            <div><h1>Lokko</h1><div class="sub">Bóveda Liquid<br>Glass</div></div>
+            <div class="mode">DÍA</div>
+          </div>
+        </div>
+
+        <!-- MENÚ NUEVO -->
+        <div class="tabs">
+          <div class="tab on">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/>
+              <rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>
+            </svg>
+            <span>Apps</span>
+          </div>
+          <div class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <path d="M12 4.6c-2 0-3.8 1.1-4.8 2.8"/>
+              <path d="M17.1 7.3A6.4 6.4 0 0 0 5.7 11c0 4.2-.6 5.9-1.3 7.1"/>
+              <path d="M12 7.7a3.6 3.6 0 0 0-3.6 3.6c0 4.6-.9 6.1-1.5 6.9"/>
+              <path d="M15.6 11a3.5 3.5 0 0 0-3.5-3.3"/>
+              <path d="M9.5 11.5c0 3.4-.8 5.6-1.9 7.3"/>
+              <path d="M12 11a1.4 1.4 0 0 0-1.4 1.4c0 4.1-.7 5.8-1.5 7.4"/>
+              <path d="M15.4 11.3c0 4.3.4 6.3 1.1 7.8"/>
+              <path d="M18.2 11.4c0 3 .4 4.9 1 6.2"/>
+            </svg>
+            <span>Huella</span>
+          </div>
+          <div class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12s3.1-5.2 9-5.2S21 12 21 12s-3.1 5.2-9 5.2S3 12 3 12z"/>
+              <circle cx="12" cy="12" r="2.6"/>
+              <path d="M4.2 4.2 19.8 19.8"/>
+            </svg>
+            <span>Camuflaje</span>
+          </div>
+          <div class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+              <path d="M12 3l7 3.2v5.3c0 4.3-2.9 7.7-7 9.5-4.1-1.8-7-5.2-7-9.5V6.2L12 3z"/>
+              <path d="M9 12.2l2.2 2.2L15.4 10" stroke-linecap="round"/>
+            </svg>
+            <span>Permisos</span>
+          </div>
+        </div>
+
+        <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C624C" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Buscar apps…</div>
+
+        <div class="row">
+          <div class="appicon" style="background:linear-gradient(160deg,#43e07d,#1fae56)">W</div>
+          <div class="label">WhatsApp</div><div class="switch"></div>
+        </div>
+        <div class="row">
+          <div class="appicon" style="background:linear-gradient(160deg,#f9b04e,#e0348e)">I</div>
+          <div class="label">Instagram</div><div class="switch off"></div>
+        </div>
+        <div class="row">
+          <div class="appicon" style="background:linear-gradient(160deg,#5ab0f5,#1c74d4)">T</div>
+          <div class="label">Telegram</div><div class="switch"></div>
+        </div>
+        <div class="row">
+          <div class="appicon" style="background:linear-gradient(160deg,#8b7cf6,#5b46d8)">G</div>
+          <div class="label">Gmail</div><div class="switch"></div>
+        </div>
+        <div class="row">
+          <div class="appicon" style="background:linear-gradient(160deg,#ff8a5c,#e0503f)">B</div>
+          <div class="label">Banco</div><div class="switch"></div>
+        </div>
+        <div class="row">
+          <div class="appicon" style="background:linear-gradient(160deg,#26c6a2,#128c74)">S</div>
+          <div class="label">Spotify</div><div class="switch off"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DERECHA: iconos nuevos ===== -->
+  <div class="phone right">
+    <div class="screen">
+      <div class="island"></div>
+      <div class="title">CAMUFLAJE · ICONOS ESTILO GOOGLE</div>
+      <div class="app">
+        <div class="card" style="padding:14px 16px;">
+          <div class="sect">Iconos de camuflaje</div>
+          <div class="sectsub">Elige qué icono y nombre verás en el launcher. El paquete no cambia.</div>
+        </div>
+
+        <div class="cgrid">
+          <div class="cam on"><div id="i-croc"></div><div class="cname">Lokko</div><div class="cpill">Activo</div></div>
+          <div class="cam"><div id="i-calc"></div><div class="cname">Calculadora</div><div class="cpill off">Usar</div></div>
+          <div class="cam"><div id="i-notes"></div><div class="cname">Notas</div><div class="cpill off">Usar</div></div>
+          <div class="cam"><div id="i-weather"></div><div class="cname">Clima</div><div class="cpill off">Usar</div></div>
+          <div class="cam"><div id="i-music"></div><div class="cname">Música</div><div class="cpill off">Usar</div></div>
+          <div class="cam"><div id="i-calendar"></div><div class="cname">Calendario</div><div class="cpill off">Usar</div></div>
+          <div class="cam"><div id="i-gallery"></div><div class="cname">Galería</div><div class="cpill off">Usar</div></div>
+          <div class="cam"><div id="i-clock"></div><div class="cname">Reloj</div><div class="cpill off">Usar</div></div>
+          <div class="cam"><div id="i-signature"></div><div class="cname">Rúbrica</div><div class="cpill off">Usar</div></div>
+          <div class="cam"><div id="i-hidden"></div><div class="cname">Sin icono</div><div class="cpill off">Usar</div></div>
+        </div>
+
+        <div class="note">Nuevos: <b>Reloj</b> y <b>Rúbrica</b>. Rediseñados al estilo Google: <b>Calculadora, Clima, Música y Calendario</b>.</div>
+        <div class="card" style="padding:13px 15px;">
+          <div style="font-size:13px;font-weight:800;">¿Cómo vuelvo a abrir Lokko?</div>
+          <div style="font-size:10.5px;color:var(--ink2);margin-top:3px;line-height:1.35;">Con el icono elegido o marcando <b>*#*#1234#*#*</b> en el teléfono.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ================= cocodrilo ================= */
+function croc(){ return `<svg viewBox="0 0 100 100" width="100%" height="100%">
+  <defs>
+    <radialGradient id="cbg" cx="50%" cy="42%" r="55%"><stop offset="0%" stop-color="#FFEAD8"/><stop offset="100%" stop-color="#FFC9A3"/></radialGradient>
+    <linearGradient id="chd" x1="20%" y1="35%" x2="70%" y2="82%"><stop offset="0%" stop-color="#9BE3BC"/><stop offset="100%" stop-color="#58BF8A"/></linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="49" fill="url(#cbg)"/>
+  <path d="M16,63 C15,47 27,36 44,35 C52,34.5 60,35.5 67,37.5 C78,40.5 86,47 87,56 L87,66 C86,74 73,80 52,80 C31,80 16,74 16,63 Z" fill="url(#chd)" stroke="#22684B" stroke-width="2.8"/>
+  <circle cx="38" cy="32" r="9.8" fill="#A9EBC7" stroke="#22684B" stroke-width="2.4"/>
+  <ellipse cx="38" cy="32" rx="6.2" ry="6" fill="#fff"/><ellipse cx="38" cy="32" rx="3" ry="3" fill="#15382A"/>
+  <circle cx="58" cy="31" r="9.8" fill="#A9EBC7" stroke="#22684B" stroke-width="2.4"/>
+  <ellipse cx="58" cy="31" rx="6.2" ry="6" fill="#fff"/><ellipse cx="58" cy="31" rx="3" ry="3" fill="#15382A"/>
+  <circle cx="81" cy="45.5" r="1.7" fill="#22684B"/><circle cx="78" cy="49" r="1.7" fill="#22684B"/>
+  <line x1="24" y1="62" x2="84" y2="60" stroke="#1F5C43" stroke-width="3" stroke-linecap="round"/>
+  <rect x="30" y="55.6" width="5.2" height="5.2" rx="1.2" fill="#FDFDFC" stroke="#3C4A43" stroke-width=".6"/>
+  <rect x="39" y="60.6" width="5.2" height="5.2" rx="1.2" fill="#FDFDFC" stroke="#3C4A43" stroke-width=".6"/>
+  <rect x="48" y="55.6" width="5.2" height="5.2" rx="1.2" fill="#FDFDFC" stroke="#3C4A43" stroke-width=".6"/>
+  <rect x="57" y="60.6" width="5.2" height="5.2" rx="1.2" fill="#FDFDFC" stroke="#3C4A43" stroke-width=".6"/>
+  <rect x="66" y="55.6" width="5.2" height="5.2" rx="1.2" fill="#FDFDFC" stroke="#3C4A43" stroke-width=".6"/>
+  <rect x="72" y="52.5" width="10" height="17" rx="3" fill="#FF8C5A" stroke="#1F5C43" stroke-width="1.6"/>
+  <rect x="74.2" y="69" width="5.8" height="17" rx="2.8" fill="#FFB088" stroke="#1F5C43" stroke-width="1.6"/>
+</svg>`; }
+
+/* ============ CALCULADORA (Google) ============ */
+const ICON_CALC = `<svg viewBox="0 0 108 108">
+  <defs><linearGradient id="gCalc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B9BF8"/><stop offset="1" stop-color="#1A73E8"/></linearGradient></defs>
+  <rect width="108" height="108" fill="url(#gCalc)"/>
+  <rect x="16" y="18" width="76" height="82" rx="9" fill="#fff"/>
+  <rect x="22" y="24" width="64" height="26" rx="5" fill="#E8F0FE"/>
+  <rect x="61" y="32" width="21" height="10" rx="3" fill="#1A73E8"/>
+  <g fill="#5F6368">
+    <rect x="28" y="56" width="15" height="14" rx="3"/><rect x="45" y="56" width="15" height="14" rx="3"/><rect x="62" y="56" width="15" height="14" rx="3"/>
+    <rect x="28" y="73" width="15" height="14" rx="3"/><rect x="45" y="73" width="15" height="14" rx="3"/>
+  </g>
+  <rect x="62" y="73" width="15" height="14" rx="3" fill="#EA4335"/>
+</svg>`;
+
+/* ============ CLIMA (Google) ============ */
+const ICON_WEATHER = `<svg viewBox="0 0 108 108">
+  <defs><linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8AB4F8"/><stop offset="1" stop-color="#4285F4"/></linearGradient></defs>
+  <rect width="108" height="108" fill="url(#gSky)"/>
+  <circle cx="42" cy="34" r="14" fill="#FBBC05"/>
+  <g stroke="#FBBC05" stroke-width="5" stroke-linecap="round">
+    <line x1="42" y1="8" x2="42" y2="15"/><line x1="42" y1="53" x2="42" y2="60"/>
+    <line x1="16" y1="34" x2="23" y2="34"/><line x1="61" y1="34" x2="68" y2="34"/>
+  </g>
+  <g fill="#fff">
+    <ellipse cx="50" cy="66" rx="14" ry="13"/>
+    <ellipse cx="68" cy="64" rx="16" ry="15"/>
+    <ellipse cx="82" cy="70" rx="12" ry="11"/>
+    <rect x="38" y="66" width="46" height="20" rx="10"/>
+    <rect x="34" y="76" width="52" height="12" rx="6"/>
+  </g>
+</svg>`;
+
+/* ============ MÚSICA (Google) ============ */
+const ICON_MUSIC = `<svg viewBox="0 0 108 108">
+  <defs><linearGradient id="gRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6B5A"/><stop offset="1" stop-color="#D93025"/></linearGradient></defs>
+  <rect width="108" height="108" fill="url(#gRed)"/>
+  <ellipse cx="50" cy="74" rx="13" ry="11" fill="#fff"/>
+  <rect x="60" y="17" width="6" height="57" fill="#fff"/>
+  <path d="M66,17 L84,22 L84,34 L66,29 Z" fill="#fff"/>
+</svg>`;
+
+/* ============ CALENDARIO (Google) ============ */
+const ICON_CALENDAR = `<svg viewBox="0 0 108 108">
+  <defs><linearGradient id="gBlueH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5B9BF8"/><stop offset="1" stop-color="#1A73E8"/></linearGradient></defs>
+  <rect width="108" height="108" fill="#fff"/>
+  <rect width="108" height="34" fill="url(#gBlueH)"/>
+  <rect x="25" y="4" width="18" height="19" rx="5" fill="#fff"/>
+  <rect x="65" y="4" width="18" height="19" rx="5" fill="#fff"/>
+  <g fill="#DADCE0">
+    <rect x="14" y="46" width="15" height="14" rx="3"/><rect x="36" y="46" width="15" height="14" rx="3"/>
+    <rect x="58" y="46" width="15" height="14" rx="3"/><rect x="80" y="46" width="13" height="14" rx="3"/>
+    <rect x="14" y="65" width="15" height="14" rx="3"/><rect x="58" y="65" width="15" height="14" rx="3"/>
+    <rect x="80" y="65" width="13" height="14" rx="3"/>
+    <rect x="14" y="84" width="15" height="14" rx="3"/><rect x="36" y="84" width="15" height="14" rx="3"/>
+    <rect x="58" y="84" width="15" height="14" rx="3"/><rect x="80" y="84" width="13" height="14" rx="3"/>
+  </g>
+  <rect x="36" y="65" width="15" height="14" rx="3" fill="#EA4335"/>
+</svg>`;
+
+/* ============ RELOJ (Google) ============ */
+const ICON_CLOCK = `<svg viewBox="0 0 108 108">
+  <rect width="108" height="108" fill="#fff"/>
+  <circle cx="54" cy="54" r="40" fill="#fff" stroke="#1A73E8" stroke-width="6"/>
+  <g stroke="#5F6368" stroke-width="4" stroke-linecap="round">
+    <line x1="54" y1="22" x2="54" y2="29"/><line x1="54" y1="79" x2="54" y2="86"/>
+    <line x1="22" y1="54" x2="29" y2="54"/><line x1="79" y1="54" x2="86" y2="54"/>
+  </g>
+  <line x1="54" y1="54" x2="54" y2="33" stroke="#1A73E8" stroke-width="8" stroke-linecap="round"/>
+  <line x1="54" y1="54" x2="71" y2="63" stroke="#1A73E8" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="54" cy="54" r="5" fill="#1A73E8"/>
+</svg>`;
+
+/* ============ RÚBRICA (Google) ============ */
+const ICON_SIGNATURE = `<svg viewBox="0 0 108 108">
+  <defs><linearGradient id="gSig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285F4"/><stop offset="1" stop-color="#174EA6"/></linearGradient></defs>
+  <rect width="108" height="108" fill="url(#gSig)"/>
+  <path d="M14,80 C24,52 32,42 39,52 C46,62 48,70 55,56 C62,42 70,42 77,54 C83,64 89,64 95,48"
+    fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M20,92 C38,84 64,96 92,78" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <path d="M74,38 L84,18 L94,23 L84,43 Z" fill="#fff"/>
+  <path d="M84,43 L80,50 L74,38 Z" fill="#C6DAFC"/>
+</svg>`;
+
+/* ============ NOTAS ============ */
+const ICON_NOTES = `<svg viewBox="0 0 108 108">
+  <defs><linearGradient id="gYel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset="1" stop-color="#FFC93C"/></linearGradient></defs>
+  <rect width="108" height="108" fill="url(#gYel)"/>
+  <path d="M28,20 L74,20 L88,34 L88,86 A4,4 0 0 1 84,90 L28,90 A4,4 0 0 1 24,86 L24,24 A4,4 0 0 1 28,20 Z" fill="#FFFDF6"/>
+  <path d="M74,20 L88,34 L78,34 A4,4 0 0 1 74,30 Z" fill="#FFE3A3"/>
+  <line x1="33" y1="46" x2="79" y2="46" stroke="#FFB03A" stroke-width="3.6" stroke-linecap="round"/>
+  <line x1="33" y1="58" x2="72" y2="58" stroke="#C9CDD4" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="33" y1="68" x2="78" y2="68" stroke="#C9CDD4" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="33" y1="78" x2="62" y2="78" stroke="#C9CDD4" stroke-width="3.2" stroke-linecap="round"/>
+</svg>`;
+
+/* ============ GALERÍA ============ */
+const ICON_GALLERY = `<svg viewBox="0 0 108 108">
+  <defs><linearGradient id="gGal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#845EF7"/><stop offset="1" stop-color="#F06595"/></linearGradient></defs>
+  <rect width="108" height="108" fill="url(#gGal)"/>
+  <circle cx="74" cy="32" r="9" fill="#FFD43B"/>
+  <path d="M6,96 L34,58 L52,80 L66,64 L102,96 Z" fill="#40C057" opacity=".92"/>
+  <path d="M40,96 L62,68 L84,96 Z" fill="#2F9E44"/>
+</svg>`;
+
+/* ============ SIN ICONO ============ */
+const ICON_HIDDEN = `<svg viewBox="0 0 108 108">
+  <rect width="108" height="108" fill="#5C4A41"/>
+  <circle cx="54" cy="54" r="24" fill="none" stroke="#B9A79D" stroke-width="4"/>
+  <line x1="36" y1="36" x2="72" y2="72" stroke="#B9A79D" stroke-width="4" stroke-linecap="round"/>
+</svg>`;
+
+document.getElementById('crocA').innerHTML = croc();
+document.getElementById('i-croc').innerHTML = croc();
+document.getElementById('i-calc').innerHTML = ICON_CALC;
+document.getElementById('i-weather').innerHTML = ICON_WEATHER;
+document.getElementById('i-music').innerHTML = ICON_MUSIC;
+document.getElementById('i-calendar').innerHTML = ICON_CALENDAR;
+document.getElementById('i-clock').innerHTML = ICON_CLOCK;
+document.getElementById('i-signature').innerHTML = ICON_SIGNATURE;
+document.getElementById('i-notes').innerHTML = ICON_NOTES;
+document.getElementById('i-gallery').innerHTML = ICON_GALLERY;
+document.getElementById('i-hidden').innerHTML = ICON_HIDDEN;
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rúbrica · estilo Google (fondo azul con firma y pluma blancas) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path android:pathData="M0,0 L108,0 L108,108 L0,108 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0"
+                android:endX="108" android:endY="108"
+                android:startColor="#4285F4" android:endColor="#174EA6" />
+        </aapt:attr>
+    </path>
+
+    <!-- trazo de firma -->
+    <path android:pathData="M14,80 C24,52 32,42 39,52 C46,62 48,70 55,56 C62,42 70,42 77,54 C83,64 89,64 95,48"
+        android:strokeColor="#FFFFFF" android:strokeWidth="6"
+        android:strokeLineCap="round" android:fillColor="#00000000" />
+
+    <!-- subrayado -->
+    <path android:pathData="M20,92 C38,84 64,96 92,78"
+        android:strokeColor="#FFFFFF" android:strokeWidth="3"
+        android:strokeLineCap="round" android:fillColor="#00000000"
+        android:strokeAlpha="0.55" />
+
+    <!-- pluma -->
+    <path android:pathData="M74,38 L84,18 L94,23 L84,43 Z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M84,43 L80,50 L74,38 Z" android:fillColor="#C6DAFC" />
+</vector>

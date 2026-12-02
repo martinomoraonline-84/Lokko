@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lokko</string>
+    <string name="accessibility_label">Lokko · Bloqueo de apps</string>
+    <string name="accessibility_description">Lokko detecta cuándo abres una app protegida para mostrar tu clave, patrón o huella. No lee el contenido de tus apps ni envía nada a internet.</string>
+    <string name="admin_label">Lokko · Administrador</string>
+    <string name="admin_description">Protege Lokko contra desinstalaciones accidentales.</string>
+</resources>

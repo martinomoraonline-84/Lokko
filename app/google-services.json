@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "694295102882",
+    "project_id": "lokko-a1bc0",
+    "storage_bucket": "lokko-a1bc0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:694295102882:android:b9528514939c254cc81efb",
+        "android_client_info": {
+          "package_name": "com.lokko.applock"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "694295102882-hn4ll6nurma1d7715dp510bqkh47kruh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.lokko.applock",
+            "certificate_hash": "2e24edbfc870c717cbed0f79263eb359b3b51f58"
+          }
+        },
+        {
+          "client_id": "694295102882-mf0lkb52pqhjteo9hsp9udjaf4ibs2jj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAsOCeelTdBa_iA5PjahGr_s-gpupGhnMk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "694295102882-mf0lkb52pqhjteo9hsp9udjaf4ibs2jj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

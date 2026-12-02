@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Disfraz: Notas -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M26,6 L82,6 A20,20 0 0 1 102,26 L102,82 A20,20 0 0 1 82,102 L26,102 A20,20 0 0 1 6,82 L6,26 A20,20 0 0 1 26,6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="10" android:startY="8"
+                android:endX="98" android:endY="100"
+                android:startColor="#FFE9A8" android:endColor="#FFC93C" />
+        </aapt:attr>
+    </path>
+    <!-- hoja blanca -->
+    <path android:pathData="M28,20 L74,20 L88,34 L88,86 A4,4 0 0 1 84,90 L28,90 A4,4 0 0 1 24,86 L24,24 A4,4 0 0 1 28,20 Z" android:fillColor="#FFFDF6" />
+    <!-- esquina doblada -->
+    <path android:pathData="M74,20 L88,34 L78,34 A4,4 0 0 1 74,30 Z" android:fillColor="#FFE3A3" />
+    <!-- renglones -->
+    <path android:pathData="M33,46 L79,46" android:strokeColor="#FFB03A" android:strokeWidth="3.6" android:strokeLineCap="round" />
+    <path android:pathData="M33,58 L72,58" android:strokeColor="#C9CDD4" android:strokeWidth="3.2" android:strokeLineCap="round" />
+    <path android:pathData="M33,68 L78,68" android:strokeColor="#C9CDD4" android:strokeWidth="3.2" android:strokeLineCap="round" />
+    <path android:pathData="M33,78 L62,78" android:strokeColor="#C9CDD4" android:strokeWidth="3.2" android:strokeLineCap="round" />
+</vector>
